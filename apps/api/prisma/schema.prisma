@@ -1,0 +1,478 @@
+// SnapScan Phase 03 Prisma Schema
+// Extends Phase 02 auth & tenant foundation with business onboarding,
+// categories, addresses, branding, weekly hours, and media assets.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  BUSINESS_OWNER
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum BusinessStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum PublicationStatus {
+  DRAFT
+  PUBLISHED
+  UNPUBLISHED
+}
+
+enum AppearanceMode {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum MediaPurpose {
+  BUSINESS_LOGO
+  BUSINESS_COVER
+  MENU_CATEGORY_IMAGE
+  MENU_ITEM_IMAGE
+}
+
+enum DietaryType {
+  VEG
+  NON_VEG
+  EGG
+  VEGAN
+  NOT_APPLICABLE
+}
+
+enum PricingType {
+  FIXED
+  VARIANT_BASED
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  OUT_OF_STOCK
+  TEMPORARILY_UNAVAILABLE
+}
+
+enum SocialPlatform {
+  INSTAGRAM
+  FACEBOOK
+  YOUTUBE
+  WHATSAPP
+  THREADS
+  LINKEDIN
+  X
+  WEBSITE
+  OTHER
+}
+
+enum DefaultMenuView {
+  GRID
+  LIST
+}
+
+enum MediaStatus {
+  PENDING
+  ACTIVE
+  DELETED
+}
+
+model User {
+  id                 String     @id @default(uuid()) @db.Char(36)
+  fullName           String     @db.VarChar(120)
+  email              String     @unique @db.VarChar(255)
+  phone              String?    @db.VarChar(32)
+  passwordHash       String     @db.VarChar(255)
+  role               UserRole   @default(BUSINESS_OWNER)
+  status             UserStatus @default(ACTIVE)
+  mustChangePassword Boolean    @default(false)
+  passwordChangedAt  DateTime?
+  lastLoginAt        DateTime?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  memberships         BusinessMember[]
+  sessions            UserSession[]
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  auditLogs           AuditLog[]
+  createdBusinesses   Business[]           @relation("BusinessCreator")
+  uploadedMediaAssets MediaAsset[]         @relation("MediaUploader")
+
+  @@index([role, status])
+  @@map("users")
+}
+
+model BusinessCategory {
+  id          String   @id @default(uuid()) @db.Char(36)
+  name        String   @unique @db.VarChar(100)
+  slug        String   @unique @db.VarChar(100)
+  description String?  @db.VarChar(255)
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  businesses Business[]
+
+  @@index([isActive, sortOrder])
+  @@map("business_categories")
+}
+
+model Business {
+  id                String            @id @default(uuid()) @db.Char(36)
+  name              String            @db.VarChar(160)
+  slug              String            @unique @db.VarChar(100)
+  categoryId        String?           @db.Char(36)
+  tagline           String?           @db.VarChar(180)
+  description       String?           @db.Text
+  email             String?           @db.VarChar(255)
+  phone             String?           @db.VarChar(32)
+  whatsappNumber    String?           @db.VarChar(32)
+  websiteUrl        String?           @db.VarChar(500)
+  currency          String            @default("INR") @db.VarChar(10)
+  timezone          String            @default("Asia/Kolkata") @db.VarChar(64)
+  defaultLanguage   String            @default("en") @db.VarChar(16)
+  status            BusinessStatus    @default(ACTIVE)
+  publicationStatus PublicationStatus @default(DRAFT)
+  publishedAt       DateTime?
+  createdBy         String?           @db.Char(36)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  archivedAt        DateTime?
+
+  category      BusinessCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdByUser User?             @relation("BusinessCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  address       BusinessAddress?
+  branding      BusinessBranding?
+  hours         BusinessHour[]
+  mediaAssets      MediaAsset[]      @relation("BusinessMediaAssets")
+  members          BusinessMember[]
+  menuCategories   MenuCategory[]
+  menuItems        MenuItem[]
+  menuItemVariants MenuItemVariant[]
+  socialLinks      SocialLink[]
+  menuSettings     MenuSettings?
+  auditLogs        AuditLog[]
+
+  @@index([status])
+  @@index([categoryId])
+  @@index([archivedAt])
+  @@index([status, publicationStatus, archivedAt])
+  @@map("businesses")
+}
+
+model BusinessAddress {
+  id            String   @id @default(uuid()) @db.Char(36)
+  businessId    String   @unique @db.Char(36)
+  addressLine1  String   @db.VarChar(255)
+  addressLine2  String?  @db.VarChar(255)
+  city          String   @db.VarChar(100)
+  state         String   @db.VarChar(100)
+  country       String   @default("India") @db.VarChar(100)
+  postalCode    String   @db.VarChar(20)
+  googleMapsUrl String?  @db.VarChar(500)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@map("business_addresses")
+}
+
+model BusinessBranding {
+  id             String         @id @default(uuid()) @db.Char(36)
+  businessId     String         @unique @db.Char(36)
+  logoAssetId    String?        @unique @db.Char(36)
+  coverAssetId   String?        @unique @db.Char(36)
+  primaryColor   String         @default("#0F766E") @db.VarChar(7)
+  secondaryColor String         @default("#141413") @db.VarChar(7)
+  accentColor    String         @default("#D97706") @db.VarChar(7)
+  appearanceMode AppearanceMode @default(LIGHT)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  business   Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  logoAsset  MediaAsset? @relation("BusinessLogoAsset", fields: [logoAssetId], references: [id], onDelete: SetNull)
+  coverAsset MediaAsset? @relation("BusinessCoverAsset", fields: [coverAssetId], references: [id], onDelete: SetNull)
+
+  @@map("business_brandings")
+}
+
+model BusinessHour {
+  id            String    @id @default(uuid()) @db.Char(36)
+  businessId    String    @db.Char(36)
+  dayOfWeek     DayOfWeek
+  openingTime   String?   @db.Char(5)
+  closingTime   String?   @db.Char(5)
+  closesNextDay Boolean   @default(false)
+  isClosed      Boolean   @default(false)
+  sortOrder     Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, dayOfWeek, sortOrder])
+  @@map("business_hours")
+}
+
+model MediaAsset {
+  id               String       @id @default(uuid()) @db.Char(36)
+  businessId       String?      @db.Char(36)
+  uploadSessionId  String?      @db.Char(36)
+  uploadedBy       String       @db.Char(36)
+  storageProvider  String       @db.VarChar(20)
+  storageKey       String       @unique @db.VarChar(255)
+  originalFileName String       @db.VarChar(255)
+  mimeType         String       @db.VarChar(64)
+  fileSize         Int
+  width            Int
+  height           Int
+  purpose          MediaPurpose
+  status           MediaStatus  @default(PENDING)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  business         Business?         @relation("BusinessMediaAssets", fields: [businessId], references: [id], onDelete: SetNull)
+  uploader         User              @relation("MediaUploader", fields: [uploadedBy], references: [id], onDelete: Restrict)
+  logoForBranding   BusinessBranding? @relation("BusinessLogoAsset")
+  coverForBranding  BusinessBranding? @relation("BusinessCoverAsset")
+  menuCategoryImages MenuCategory[]   @relation("MenuCategoryImageAsset")
+  menuItemImages     MenuItem[]       @relation("MenuItemImageAsset")
+
+  @@index([businessId, purpose, status])
+  @@index([uploadSessionId, status])
+  @@index([uploadedBy, status])
+  @@map("media_assets")
+}
+
+model MenuCategory {
+  id           String    @id @default(uuid()) @db.Char(36)
+  businessId   String    @db.Char(36)
+  name         String    @db.VarChar(120)
+  slug         String    @db.VarChar(120)
+  description  String?   @db.VarChar(500)
+  imageAssetId String?   @db.Char(36)
+  sortOrder    Int       @default(0)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  archivedAt   DateTime?
+
+  business   Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  imageAsset MediaAsset? @relation("MenuCategoryImageAsset", fields: [imageAssetId], references: [id], onDelete: SetNull)
+  items      MenuItem[]
+
+  @@unique([businessId, slug])
+  @@index([businessId, archivedAt, sortOrder])
+  @@index([businessId, isActive, archivedAt])
+  @@map("menu_categories")
+}
+
+model MenuItem {
+  id                 String             @id @default(uuid()) @db.Char(36)
+  businessId         String             @db.Char(36)
+  categoryId         String             @db.Char(36)
+  name               String             @db.VarChar(160)
+  slug               String             @db.VarChar(160)
+  description        String?            @db.Text
+  basePrice          Decimal            @db.Decimal(10, 2)
+  compareAtPrice     Decimal?           @db.Decimal(10, 2)
+  imageAssetId       String?            @db.Char(36)
+  dietaryType        DietaryType        @default(NOT_APPLICABLE)
+  pricingType        PricingType        @default(FIXED)
+  unitLabel          String?            @db.VarChar(40)
+  availabilityStatus AvailabilityStatus @default(AVAILABLE)
+  isFeatured         Boolean            @default(false)
+  isActive           Boolean            @default(true)
+  sortOrder          Int                @default(0)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  archivedAt         DateTime?
+
+  business   Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  category   MenuCategory      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  imageAsset MediaAsset?       @relation("MenuItemImageAsset", fields: [imageAssetId], references: [id], onDelete: SetNull)
+  variants   MenuItemVariant[]
+
+  @@unique([businessId, slug])
+  @@index([businessId, categoryId, archivedAt, sortOrder])
+  @@index([businessId, archivedAt, isActive, availabilityStatus])
+  @@index([businessId, isFeatured, archivedAt])
+  @@index([businessId, dietaryType, archivedAt])
+  @@map("menu_items")
+}
+
+model MenuItemVariant {
+  id                 String             @id @default(uuid()) @db.Char(36)
+  businessId         String             @db.Char(36)
+  menuItemId         String             @db.Char(36)
+  name               String             @db.VarChar(80)
+  price              Decimal            @db.Decimal(10, 2)
+  compareAtPrice     Decimal?           @db.Decimal(10, 2)
+  unitLabel          String?            @db.VarChar(40)
+  availabilityStatus AvailabilityStatus @default(AVAILABLE)
+  sortOrder          Int                @default(0)
+  isActive           Boolean            @default(true)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+
+  @@index([menuItemId, sortOrder])
+  @@index([businessId, menuItemId, isActive])
+  @@map("menu_item_variants")
+}
+
+model SocialLink {
+  id         String         @id @default(uuid()) @db.Char(36)
+  businessId String         @db.Char(36)
+  platform   SocialPlatform
+  label      String         @db.VarChar(80)
+  url        String         @db.VarChar(500)
+  sortOrder  Int            @default(0)
+  isActive   Boolean        @default(true)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, sortOrder])
+  @@index([businessId, isActive, sortOrder])
+  @@map("social_links")
+}
+
+model MenuSettings {
+  id                    String          @id @default(uuid()) @db.Char(36)
+  businessId            String          @unique @db.Char(36)
+  showProductImages     Boolean         @default(true)
+  showDescriptions      Boolean         @default(true)
+  showDietaryIndicators Boolean         @default(true)
+  showUnavailableItems  Boolean         @default(true)
+  showFeaturedItems     Boolean         @default(true)
+  showSocialLinks       Boolean         @default(true)
+  defaultMenuView       DefaultMenuView @default(GRID)
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@map("menu_settings")
+}
+
+model BusinessMember {
+  id         String   @id @default(uuid()) @db.Char(36)
+  businessId String   @db.Char(36)
+  userId     String   @db.Char(36)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([businessId, userId])
+  @@index([userId])
+  @@index([businessId])
+  @@map("business_members")
+}
+
+model UserSession {
+  id           String    @id @default(uuid()) @db.Char(36)
+  userId       String    @db.Char(36)
+  deviceName   String    @db.VarChar(160)
+  userAgent    String    @db.VarChar(512)
+  ipAddress    String?   @db.VarChar(45)
+  lastActiveAt DateTime  @default(now())
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokens RefreshToken[]
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@map("user_sessions")
+}
+
+model RefreshToken {
+  id                String    @id @default(uuid()) @db.Char(36)
+  userId            String    @db.Char(36)
+  tokenHash         String    @unique @db.Char(64)
+  sessionId         String    @db.Char(36)
+  tokenFamilyId     String    @db.Char(36)
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  replacedByTokenId String?   @db.Char(36)
+  createdAt         DateTime  @default(now())
+
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session UserSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([sessionId])
+  @@index([tokenFamilyId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Char(36)
+  userId    String    @db.Char(36)
+  tokenHash String    @unique @db.Char(64)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Char(36)
+  actorId    String?  @db.Char(36)
+  businessId String?  @db.Char(36)
+  action     String   @db.VarChar(64)
+  entityType String   @db.VarChar(64)
+  entityId   String?  @db.Char(64)
+  metadata   Json
+  requestId  String   @db.VarChar(128)
+  createdAt  DateTime @default(now())
+
+  actor    User?     @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  business Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([businessId, createdAt])
+  @@index([action, createdAt])
+  @@index([requestId])
+  @@map("audit_logs")
+}

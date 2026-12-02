@@ -1,0 +1,24 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: snapscan-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-snapscan_root_dev}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-snapscan}
+      MYSQL_USER: ${MYSQL_USER:-snapscan}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-snapscan_dev}
+    ports:
+      - '${MYSQL_PORT:-3308}:3306'
+    volumes:
+      - snapscan_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-u', 'root', '-p${MYSQL_ROOT_PASSWORD:-snapscan_root_dev}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  snapscan_mysql_data:
+

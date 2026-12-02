@@ -1,0 +1,42 @@
+{
+  "name": "snapscan",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SnapScan — One QR. Your Menu. Your Socials. Phase 01 Project Foundation & Architecture.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n \"api,web\" -c \"cyan,green\" \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:web": "npm run dev --workspace=@snapscan/web",
+    "dev:api": "npm run dev --workspace=@snapscan/api",
+    "build": "npm run build --workspace=@snapscan/shared && npm run build --workspace=@snapscan/api && npm run build --workspace=@snapscan/web",
+    "lint": "npm run lint --workspace=@snapscan/shared && npm run lint --workspace=@snapscan/api && npm run lint --workspace=@snapscan/web",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,css}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,json,md,css}\"",
+    "typecheck": "npm run typecheck --workspace=@snapscan/shared && npm run typecheck --workspace=@snapscan/api && npm run typecheck --workspace=@snapscan/web",
+    "test": "npm run test --workspace=@snapscan/api && npm run test --workspace=@snapscan/web",
+    "test:api": "npm run test --workspace=@snapscan/api",
+    "test:web": "npm run test --workspace=@snapscan/web",
+    "admin:create": "npm run admin:create --workspace=@snapscan/api",
+    "db:generate": "npm run db:generate --workspace=@snapscan/api",
+    "db:migrate": "npm run db:migrate --workspace=@snapscan/api",
+    "db:seed": "npm run db:seed --workspace=@snapscan/api",
+    "db:seed:demo": "npm run db:seed:demo --workspace=@snapscan/api",
+    "db:seed:demo:clean": "npm run db:seed:demo:clean --workspace=@snapscan/api",
+    "db:studio": "npm run db:studio --workspace=@snapscan/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "concurrently": "^10.1.0",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}

@@ -1,0 +1,221 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light dark;
+
+  /* SnapScan Light Tokens — Warm Alabaster & Deep Jade */
+  --bg-canvas: #faf9f6;
+  --bg-surface: #ffffff;
+  --bg-muted: #f2f0ea;
+  --bg-elevated: #ffffff;
+
+  --text-primary: #141413;
+  --text-secondary: #4e4d47;
+  --text-muted: #6e6c64;
+
+  --border-subtle: #e5e2d9;
+  --border-strong: #c9c4b6;
+
+  --brand-primary: #0f766e;
+  --brand-primary-hover: #0d625b;
+  --brand-primary-foreground: #ffffff;
+  --brand-soft: #e6f4f1;
+  --brand-soft-foreground: #0c5953;
+
+  --status-success: #15803d;
+  --status-success-bg: #ecfdf3;
+  --status-warning: #b45309;
+  --status-warning-bg: #fffbeb;
+  --status-error: #b91c1c;
+  --status-error-bg: #fef2f2;
+
+  --shadow-xs: 0 1px 2px 0 rgb(20 20 19 / 0.04);
+  --shadow-sm: 0 1px 3px 0 rgb(20 20 19 / 0.06), 0 1px 2px -1px rgb(20 20 19 / 0.05);
+  --shadow-md: 0 8px 24px -6px rgb(20 20 19 / 0.08), 0 2px 6px -2px rgb(20 20 19 / 0.04);
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+
+  /* Semantic shadcn/ui token aliases */
+  --background: var(--bg-canvas);
+  --foreground: var(--text-primary);
+  --card: var(--bg-surface);
+  --card-foreground: var(--text-primary);
+  --popover: var(--bg-elevated);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--brand-primary);
+  --primary-foreground: var(--brand-primary-foreground);
+  --secondary: var(--bg-muted);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--bg-muted);
+  --muted-foreground: var(--text-secondary);
+  --accent: var(--brand-soft);
+  --accent-foreground: var(--brand-soft-foreground);
+  --destructive: var(--status-error);
+  --destructive-foreground: #ffffff;
+  --border: var(--border-subtle);
+  --input: var(--border-strong);
+  --ring: var(--brand-primary);
+
+  --scrollbar-track: #f2f0ea;
+  --scrollbar-thumb: #b7b3a6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --bg-canvas: #0c0d0f;
+    --bg-surface: #131519;
+    --bg-muted: #1b1e24;
+    --bg-elevated: #181b20;
+
+    --text-primary: #f4f4f0;
+    --text-secondary: #b5b4ac;
+    --text-muted: #8c8b82;
+
+    --border-subtle: #262a33;
+    --border-strong: #393f4d;
+
+    --brand-primary: #2dd4bf;
+    --brand-primary-hover: #5eead4;
+    --brand-primary-foreground: #05201d;
+    --brand-soft: #102a27;
+    --brand-soft-foreground: #99f6e4;
+
+    --status-success: #4ade80;
+    --status-success-bg: #0c2617;
+    --status-warning: #fbbf24;
+    --status-warning-bg: #291d07;
+    --status-error: #f87171;
+    --status-error-bg: #2b1111;
+
+    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.35);
+    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.3);
+    --shadow-md: 0 10px 28px -8px rgb(0 0 0 / 0.55), 0 2px 8px -2px rgb(0 0 0 / 0.35);
+
+    --scrollbar-track: #131519;
+    --scrollbar-thumb: #393f4d;
+  }
+}
+
+:root.light {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+
+  --bg-canvas: #0c0d0f;
+  --bg-surface: #131519;
+  --bg-muted: #1b1e24;
+  --bg-elevated: #181b20;
+
+  --text-primary: #f4f4f0;
+  --text-secondary: #b5b4ac;
+  --text-muted: #8c8b82;
+
+  --border-subtle: #262a33;
+  --border-strong: #393f4d;
+
+  --brand-primary: #2dd4bf;
+  --brand-primary-hover: #5eead4;
+  --brand-primary-foreground: #05201d;
+  --brand-soft: #102a27;
+  --brand-soft-foreground: #99f6e4;
+
+  --status-success: #4ade80;
+  --status-success-bg: #0c2617;
+  --status-warning: #fbbf24;
+  --status-warning-bg: #291d07;
+  --status-error: #f87171;
+  --status-error-bg: #2b1111;
+
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.35);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.3);
+  --shadow-md: 0 10px 28px -8px rgb(0 0 0 / 0.55), 0 2px 8px -2px rgb(0 0 0 / 0.35);
+
+  --scrollbar-track: #131519;
+  --scrollbar-thumb: #393f4d;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    accent-color: var(--brand-primary);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
